@@ -43,19 +43,236 @@ function toast(msg, type){
   setTimeout(()=>{ t.classList.add('leaving'); setTimeout(()=>t.remove(), 200); }, 2600);
 }
 
+let isClosingModal = false;
+
 function closeModal(){
-  $('modal-root').classList.remove('is-open');
-  $('modal-sheet-wrap').innerHTML = '';
+  if (isClosingModal) return;
+  const modalRoot = $('modal-root');
+  if (!modalRoot || !modalRoot.classList.contains('is-open')) return;
+  
+  isClosingModal = true;
+  const scrim = $('modal-scrim');
+  const sheet = modalRoot.querySelector('.sheet');
+  
+  if (scrim) scrim.classList.add('closing');
+  if (sheet) sheet.classList.add('closing');
+  
+  setTimeout(()=>{
+    modalRoot.classList.remove('is-open');
+    if (scrim) scrim.classList.remove('closing');
+    $('modal-sheet-wrap').innerHTML = '';
+    isClosingModal = false;
+  }, 140);
 }
+
 function openSheet(html, opts){
   opts = opts || {};
-  $('modal-sheet-wrap').innerHTML = `<div class="sheet ${opts.center?'center':''}">${opts.center?'':'<div class="sheet-handle"></div>'}${html}</div>`;
+  isClosingModal = false;
+  const wrap = $('modal-sheet-wrap');
+  wrap.innerHTML = `<div class="sheet ${opts.center?'center':''}">${opts.center?'':'<div class="sheet-handle"></div>'}${html}</div>`;
   $('modal-root').classList.add('is-open');
+
+  const sheet = wrap.querySelector('.sheet');
+  if (sheet && !opts.center) {
+    let startY = 0;
+    let currentY = 0;
+    let isDragging = false;
+    const handle = sheet.querySelector('.sheet-handle') || sheet;
+
+    const onTouchStart = (e) => {
+      // Only drag if scrolled to the top or grabbing handle
+      if (sheet.scrollTop <= 0 || e.target.classList.contains('sheet-handle')) {
+        startY = e.touches[0].clientY;
+        currentY = startY;
+        isDragging = true;
+        sheet.style.transition = 'none';
+      }
+    };
+
+    const onTouchMove = (e) => {
+      if (!isDragging) return;
+      currentY = e.touches[0].clientY;
+      const deltaY = currentY - startY;
+      if (deltaY > 0) {
+        if (e.cancelable) e.preventDefault();
+        sheet.style.transform = `translateY(${deltaY}px)`;
+      } else {
+        sheet.style.transform = '';
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      const deltaY = currentY - startY;
+      sheet.style.transition = 'transform var(--dur-fast) var(--ease-out)';
+      if (deltaY > 80) {
+        closeModal();
+      } else {
+        sheet.style.transform = 'translateY(0)';
+        setTimeout(() => { sheet.style.transition = ''; }, 150);
+      }
+    };
+
+    handle.addEventListener('touchstart', onTouchStart, { passive: true });
+    sheet.addEventListener('touchmove', onTouchMove, { passive: false });
+    sheet.addEventListener('touchend', onTouchEnd, { passive: true });
+  }
 }
 
 // ---------------------------------------------------------------------------
 // NAV / FAB ICON INJECTION
 // ---------------------------------------------------------------------------
+function spawnHeart(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'glass-heart-particle';
+  const swayX = (Math.random() * 50 - 25) + 'px';
+  const swayXEnd = (Math.random() * 80 - 40) + 'px';
+  heart.style.setProperty('--sway-x', swayX);
+  heart.style.setProperty('--sway-x-end', swayXEnd);
+  heart.style.left = (x - 7.5) + 'px';
+  heart.style.top = (y - 7.5) + 'px';
+  heart.innerHTML = `
+    <svg viewBox="0 0 24 24" fill="rgba(255, 75, 152, 0.45)" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.5" style="width:100%;height:100%;">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </svg>
+  `;
+  document.body.appendChild(heart);
+  heart.addEventListener('animationend', () => heart.remove());
+}
+
+let fabSavedPosition = null;
+
+function setupDraggableFAB() {
+  const fab = $('fab-assist');
+  if (!fab) return;
+
+  // Periodic heartbeat particles when visible & idle
+  setInterval(() => {
+    if (fab.style.display !== 'none') {
+      const rect = fab.getBoundingClientRect();
+      if (rect.width > 0) {
+        spawnHeart(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+    }
+  }, 2400);
+
+  let isDragging = false;
+  let startX = 0, startY = 0;
+  let initialLeft = 0, initialTop = 0;
+  let dragDistance = 0;
+  let lastSpawnX = 0, lastSpawnY = 0;
+
+  function getX(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+  function getY(e) { return e.touches ? e.touches[0].clientY : e.clientY; }
+
+  function onStart(e) {
+    if (!e.touches && e.button !== 0) return;
+    isDragging = true;
+    startX = getX(e);
+    startY = getY(e);
+
+    const rect = fab.getBoundingClientRect();
+    initialLeft = rect.left;
+    initialTop = rect.top;
+    
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    fab.style.left = initialLeft + 'px';
+    fab.style.top = initialTop + 'px';
+    fab.style.transition = 'none';
+
+    dragDistance = 0;
+    lastSpawnX = startX;
+    lastSpawnY = startY;
+  }
+
+  function onMove(e) {
+    if (!isDragging) return;
+    const currentX = getX(e);
+    const currentY = getY(e);
+    
+    const dx = currentX - startX;
+    const dy = currentY - startY;
+    
+    dragDistance = Math.hypot(dx, dy);
+
+    let newLeft = initialLeft + dx;
+    let newTop = initialTop + dy;
+
+    const padding = 12;
+    const maxLeft = window.innerWidth - fab.offsetWidth - padding;
+    const maxTop = window.innerHeight - fab.offsetHeight - padding;
+
+    if (newLeft < padding) newLeft = padding;
+    if (newLeft > maxLeft) newLeft = maxLeft;
+    if (newTop < padding) newTop = padding;
+    if (newTop > maxTop) newTop = maxTop;
+
+    fab.style.left = newLeft + 'px';
+    fab.style.top = newTop + 'px';
+
+    // Particle emission while dragging
+    const distFromLastSpawn = Math.hypot(currentX - lastSpawnX, currentY - lastSpawnY);
+    if (distFromLastSpawn > 20) {
+      const rect = fab.getBoundingClientRect();
+      spawnHeart(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      lastSpawnX = currentX;
+      lastSpawnY = currentY;
+    }
+  }
+
+  function onEnd() {
+    if (!isDragging) return;
+    isDragging = false;
+
+    // Trigger navigation on click/tap
+    if (dragDistance < 6) {
+      const rect = fab.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => spawnHeart(cx, cy), i * 50);
+      }
+      Router.navigate('#/assist');
+      return;
+    }
+
+    // Snap to nearest edge (left or right)
+    const rect = fab.getBoundingClientRect();
+    const fabWidth = fab.offsetWidth;
+    const centerX = rect.left + fabWidth / 2;
+    const padding = 14;
+
+    let targetLeft = padding;
+    if (centerX > window.innerWidth / 2) {
+      targetLeft = window.innerWidth - fabWidth - padding;
+    }
+
+    const maxTop = window.innerHeight - fab.offsetHeight - padding;
+    let targetTop = Math.max(padding, Math.min(rect.top, maxTop));
+
+    fab.style.transition = 'left 320ms cubic-bezier(0.19, 1, 0.22, 1), top 320ms cubic-bezier(0.19, 1, 0.22, 1)';
+    fab.style.left = targetLeft + 'px';
+    fab.style.top = targetTop + 'px';
+
+    fabSavedPosition = { left: targetLeft + 'px', top: targetTop + 'px' };
+    
+    setTimeout(() => {
+      if (!isDragging) {
+        fab.style.transition = '';
+      }
+    }, 350);
+  }
+
+  fab.addEventListener('mousedown', onStart);
+  fab.addEventListener('touchstart', onStart, { passive: true });
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('touchmove', onMove, { passive: false });
+  window.addEventListener('mouseup', onEnd);
+  window.addEventListener('touchend', onEnd);
+}
+
 function setupChrome(){
   const navIcons = { '/home':'home', '/workouts':'workouts', '/exercises':'exercises', '/progress':'progress', '/profile':'profile' };
   const navLabels = { '/home':'Home', '/workouts':'Workouts', '/exercises':'Exercises', '/progress':'Progress', '/profile':'Profile' };
@@ -63,12 +280,22 @@ function setupChrome(){
     const r = el.dataset.route;
     el.innerHTML = svgIcon(navIcons[r]) + `<span>${navLabels[r]}</span>`;
   });
-  $('fab-btn-inner').innerHTML = svgIcon('sparkle');
-  $('fab-assist').addEventListener('click', ()=> Router.navigate('#/assist'));
+  $('fab-btn-inner').innerHTML = botAvatarSVG();
+  setupDraggableFAB();
   $('modal-scrim').addEventListener('click', closeModal);
   hideChrome();
 }
-function showChrome(){ $('bottomnav').style.display = 'flex'; $('fab-assist').style.display = ''; }
+function showChrome(){
+  $('bottomnav').style.display = 'flex';
+  const fab = $('fab-assist');
+  fab.style.display = '';
+  if (fabSavedPosition) {
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    fab.style.left = fabSavedPosition.left;
+    fab.style.top = fabSavedPosition.top;
+  }
+}
 function hideChrome(){ $('bottomnav').style.display = 'none'; $('fab-assist').style.display = 'none'; }
 
 // ---------------------------------------------------------------------------
@@ -954,14 +1181,20 @@ function renderAssist(){
   $('assist-content').innerHTML = `
     <div class="assist-top">
       <button class="iconbtn" data-action="back">${svgIcon('back')}</button>
-      <div class="topbar-title" style="display:flex;align-items:center;gap:8px;">${svgIcon('sparkle')} Gym Assist</div>
+      <div class="topbar-title" style="display:flex;align-items:center;gap:8px;">${svgIcon('bot')} Gym Assist</div>
       <button class="iconbtn" data-action="assist-clear">${svgIcon('close')}</button>
     </div>
     ${AssistThread.length===0 ? `
     <div class="assist-intro">
-      ${hicon('sparkle',{size:'lg',accent:true})}
-      <h2>How can I help?</h2>
-      <p>Ask about workouts, exercises or food.</p>
+      <div class="assist-bot-hero">
+        <div class="assist-bot-rings">
+          <div class="assist-orbit-1"></div>
+          <div class="assist-orbit-2"></div>
+        </div>
+        ${botAvatarSVG({cls:'hero-size'})}
+      </div>
+      <h2>HEX AI ASSISTANT</h2>
+      <p>Ask about workouts, form cues, routines or nutrition.</p>
     </div>
     <div class="section-head" style="padding-top:0;"><h3 style="font-size:12px;letter-spacing:0.06em;">POPULAR QUESTIONS</h3></div>
     <div class="suggest-grid">${ASSIST_SUGGESTIONS.map(s=>`<button class="glass suggest-item card-tap" data-action="assist-suggest" data-q="${esc(s.q)}">${hicon(s.icon,{size:'sm'})}<span>${esc(s.q)}</span></button>`).join('')}</div>
@@ -1136,6 +1369,50 @@ function emptyStateHTML(icon, title, sub, btnLabel, action, routeOrId){
   </div>`;
 }
 function emptyRow(text){ return `<p class="text-3" style="font-size:13px;padding:20px 0;text-align:center;">${esc(text)}</p>`; }
+
+// ---------------------------------------------------------------------------
+// TOUCH RIPPLE + HAPTIC FEEDBACK
+// ---------------------------------------------------------------------------
+(function initTouchFeel(){
+  // Ripple on buttons and interactive glass elements
+  const rippleSelector = '.btn,.iconbtn,.navitem,.card-tap,.list-workout,.selectcard,.suggest-item,.chip';
+
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest(rippleSelector);
+    if (!el || el.disabled) return;
+
+    // Set ripple origin for card-tap CSS
+    if (el.classList.contains('card-tap')) {
+      const rect = el.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+      const y = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+      el.style.setProperty('--ripple-x', x + '%');
+      el.style.setProperty('--ripple-y', y + '%');
+    }
+
+    // JS ripple for buttons
+    if (el.matches('.btn,.iconbtn,.navitem')) {
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2;
+      const ripple = document.createElement('span');
+      ripple.className = 'touch-ripple';
+      ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - rect.left - size/2}px;top:${e.clientY - rect.top - size/2}px;`;
+      el.style.position = el.style.position || 'relative';
+      el.style.overflow = 'hidden';
+      el.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    }
+
+    // Haptic feedback (if available)
+    if (navigator.vibrate) navigator.vibrate(6);
+  }, { passive: true });
+
+  // Smooth horizontal scroll areas — snap-decelerate feel
+  document.querySelectorAll('.chip-row,.hscroll,.workout-sequence').forEach(el => {
+    el.style.scrollSnapType = 'x proximity';
+    el.style.webkitOverflowScrolling = 'touch';
+  });
+})();
 
 // ---------------------------------------------------------------------------
 // GLOBAL ACTION DELEGATION

@@ -22,7 +22,7 @@
   }
   #app-shell{
     margin-top:24px; margin-bottom:24px;
-    min-height:calc(100vh - 48px);
+    height:calc(100vh - 48px);
     border-radius:36px;
     border:1px solid rgba(255,255,255,0.12);
     box-shadow:0 30px 90px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.06);

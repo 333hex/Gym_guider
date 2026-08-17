@@ -58,5 +58,8 @@ function highlightNav(base){
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('is-active'));
   const el = document.getElementById(id);
-  if (el) el.classList.add('is-active');
+  if (el) {
+    el.classList.add('is-active');
+    el.scrollTop = 0;
+  }
 }

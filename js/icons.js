@@ -7,6 +7,7 @@ const ICONS = {
   progress: '<path d="M4 20V10"/><path d="M11 20V4"/><path d="M18 20v-7"/>',
   profile: '<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/>',
   sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="2.4"/>',
+  bot: '<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4"/><circle cx="12" cy="3" r="1" fill="currentColor"/><path d="M9 12h.01M15 12h.01"/><path d="M9 16h6"/><path d="M2 13h2M20 13h2"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
   filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
   back: '<path d="M15 5 8 12l7 7"/>',
@@ -68,6 +69,92 @@ function svgIcon(name, cls){
   const inner = ICONS[name] || ICONS.bolt;
   return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="${cls||''}" aria-hidden="true">${inner}</svg>`;
 }
+function botAvatarSVG(opts){
+  opts = opts || {};
+  const cls = opts.cls || '';
+  const isSpeaking = opts.speaking ? 'is-speaking' : '';
+  return `
+    <div class="hex-bot-avatar ${cls} ${isSpeaking}">
+      <svg class="hex-bot-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="neonPinkGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff56a2"/>
+            <stop offset="50%" stop-color="#ff1a80"/>
+            <stop offset="100%" stop-color="#ff89b4"/>
+          </linearGradient>
+          <radialGradient id="faceGlossGrad" cx="42%" cy="33%" r="58%">
+            <stop offset="0%" stop-color="#fff8fa"/>
+            <stop offset="50%" stop-color="#ffccd9"/>
+            <stop offset="90%" stop-color="#ff7ca8"/>
+            <stop offset="100%" stop-color="#d43971"/>
+          </radialGradient>
+          <radialGradient id="eyeSocketGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3d031b"/>
+            <stop offset="100%" stop-color="#140007"/>
+          </radialGradient>
+          <filter id="heartGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="1.0" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+
+        <!-- Outer Neon Glowing Ring -->
+        <circle cx="18" cy="18" r="16.5" stroke="url(#neonPinkGrad)" stroke-width="1.8" class="bot-neon-ring" style="filter:drop-shadow(0 0 3.5px #ff1a80);"/>
+
+        <!-- Sparkles/Stars inside the Ring -->
+        <g class="bot-stars" opacity="0.85">
+          <path d="M7 11.5L7.5 12L7 12.5L6.5 12z" fill="#fff"/>
+          <path d="M29 11.5L29.5 12L29 12.5L28.5 12z" fill="#fff"/>
+          <path d="M12 5.5L12.3 5.8L12 6.1L11.7 5.8z" fill="#fff"/>
+          <path d="M24 5.5L24.3 5.8L24 6.1L23.7 5.8z" fill="#fff"/>
+          <path d="M18 31.5L18.3 31.8L18 32.1L17.7 31.8z" fill="#fff"/>
+        </g>
+
+        <!-- Headphones Arc/Band -->
+        <path d="M9 18.5C9 13.5 13 9.5 18 9.5C23 9.5 27 13.5 27 18.5" stroke="#ffe5ed" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Headphones Earcups -->
+        <g class="bot-earcups">
+          <!-- Left cup -->
+          <rect x="2.5" y="14" width="3" height="9" rx="1.5" fill="#1f020c" stroke="#ff4b98" stroke-width="0.8" class="bot-cup-l"/>
+          <rect x="5" y="12.2" width="2.3" height="12.6" rx="1.2" fill="#ffe5ed" stroke="#ff89b4" stroke-width="0.6"/>
+          <!-- Right cup -->
+          <rect x="30.5" y="14" width="3" height="9" rx="1.5" fill="#1f020c" stroke="#ff4b98" stroke-width="0.8" class="bot-cup-r"/>
+          <rect x="28.7" y="12.2" width="2.3" height="12.6" rx="1.2" fill="#ffe5ed" stroke="#ff89b4" stroke-width="0.6"/>
+        </g>
+
+        <!-- Robot Head Neck/Base -->
+        <rect x="14" y="27" width="8" height="4" rx="1.5" fill="#1f020c" stroke="#ff4b98" stroke-width="1"/>
+        <rect x="15" y="29.2" width="6" height="2.5" rx="1" fill="#ffe5ed" opacity="0.9"/>
+
+        <!-- Robot Head Dome -->
+        <circle cx="18" cy="18" r="11" fill="url(#faceGlossGrad)" stroke="#ffa3c4" stroke-width="0.8" class="bot-dome"/>
+
+        <!-- Gloss Highlight Reflection (top arc) -->
+        <path d="M10.8 13.2C12.3 10.7 15 9.7 18 9.7C21 9.7 23.7 10.7 25.2 13.2C23.2 11.2 20.8 10.7 18 10.7C15.2 10.7 12.8 11.2 10.8 13.2Z" fill="#ffffff" opacity="0.6"/>
+
+        <!-- Eye Sockets -->
+        <circle cx="13.2" cy="18.5" r="3.6" fill="url(#eyeSocketGrad)" stroke="#ff89b4" stroke-width="0.5"/>
+        <circle cx="22.8" cy="18.5" r="3.6" fill="url(#eyeSocketGrad)" stroke="#ff89b4" stroke-width="0.5"/>
+
+        <!-- Glowing Heart Pupils -->
+        <g class="bot-eyes-hearts" filter="url(#heartGlow)">
+          <!-- Left Heart Eye -->
+          <path d="M13.2 19.8l-.5-.45C11 17.7 9.8 16.6 9.8 15.3c0-1.1.8-1.9 1.9-1.9.6 0 1.2.3 1.5.8.3-.5.9-.8 1.5-.8 1.1 0 1.9.8 1.9 1.9 0 1.3-1.2 2.4-2.9 4.05l-.5.45z" fill="#ff2e93" class="bot-heart-eye bot-eye-left"/>
+          <!-- Right Heart Eye -->
+          <path d="M22.8 19.8l-.5-.45C20.6 17.7 19.4 16.6 19.4 15.3c0-1.1.8-1.9 1.9-1.9.6 0 1.2.3 1.5.8.3-.5.9-.8 1.5-.8 1.1 0 1.9.8 1.9 1.9 0 1.3-1.2 2.4-2.9 4.05l-.5.45z" fill="#ff2e93" class="bot-heart-eye bot-eye-right"/>
+        </g>
+
+        <!-- Cute Heart Nose Button -->
+        <path d="M18 22.5l-.25-.22C17.1 21.6 16.5 21.1 16.5 20.5c0-.5.4-.9.9-.9.3 0 .6.1.8.4.2-.3.5-.4.8-.4.5 0 .9.4.9.9 0 .6-.6 1.1-1.25 1.78l-.25.22z" fill="#50001e" opacity="0.85" class="bot-nose"/>
+
+        <!-- Simple Sweet Smile -->
+        <path d="M15.5 24.6C16.2 25.3 17.8 25.6 18 25.6C18.2 25.6 19.8 25.3 20.5 24.6" stroke="#50001e" stroke-width="0.8" stroke-linecap="round" class="bot-smile"/>
+      </svg>
+    </div>
+  `;
+}
+
 function hicon(name, opts){
   opts = opts || {};
   const size = opts.size ? ` ${opts.size}` : '';
