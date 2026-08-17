@@ -1,0 +1,36 @@
+/* Small phones */
+@media (max-width:359px){
+  .qstats{ grid-template-columns:repeat(4,1fr); gap:6px; }
+  .qstat{ padding:10px 4px; }
+  .qstat .n{ font-size:16px; }
+  .today-title{ font-size:22px; }
+  .greet-name{ font-size:22px; }
+}
+
+/* Tablet and up: widen shell, keep celestial background intact */
+@media (min-width:640px){
+  body{
+    background-color:#020304;
+    background-image:
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+      linear-gradient(180deg, rgba(3,4,6,0.72) 0%, rgba(3,4,6,0.85) 40%, rgba(3,4,6,0.95) 100%),
+      url('../assets/images/hex-compass-bg.jpg');
+    background-size:100% 100%, 100% 100%, cover;
+    background-position:center top, center top, center top;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+  }
+  #app-shell{
+    margin-top:24px; margin-bottom:24px;
+    min-height:calc(100vh - 48px);
+    border-radius:36px;
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 30px 90px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .bottomnav{ border-radius:0 0 36px 36px; }
+  .fab-assist{ right:calc(50% - (var(--app-max) / 2) + 16px); }
+}
+
+@media (min-width:900px){
+  :root{ --app-max:480px; }
+}

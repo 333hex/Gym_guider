@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="mono">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>HEX 333 — Train. Build. Evolve.</title>
+<meta name="description" content="HEX 333 is your complete digital gym companion — workouts, exercises, tracking and progress, 100% offline.">
+<meta name="theme-color" content="#07080a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/reset.css">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/responsive.css">
+<style>
+  html {
+    background-color: #020304;
+  }
+  body {
+    background-color: #020304;
+    background-image: 
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+      linear-gradient(180deg, rgba(3,4,6,0.68) 0%, rgba(3,4,6,0.80) 40%, rgba(3,4,6,0.92) 100%),
+      url('assets/images/hex-compass-bg.jpg');
+    background-size: 100% 100%, 100% 100%, cover;
+    background-position: center top, center top, center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #app-shell {
+    position: relative;
+    max-width: var(--app-max);
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, rgba(255,255,255,0.015) 0%, transparent 25%), rgba(4,5,7,0.38);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border-left: 1px solid rgba(255,255,255,0.07);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 0 90px rgba(0,0,0,0.9);
+    overflow-x: hidden;
+  }
+</style>
+</head>
+<body>
+
+<div id="app-shell">
+<div class="bg-hexfield"></div>
+<div id="live-clock" class="live-clock"></div>
+
+  <!-- ============ SPLASH ============ -->
+  <section class="screen no-nav is-active" id="screen-splash">
+    <div class="splash-mark">
+      <svg viewBox="0 0 180 180" fill="none">
+        <circle class="splash-ring" cx="90" cy="90" r="70" stroke-width="1"/>
+        <ellipse class="splash-orbit" cx="90" cy="90" rx="70" ry="26" stroke-width="1.2"/>
+        <circle class="splash-orbit" cx="90" cy="90" r="6" fill="var(--accent)" stroke="none"/>
+        <path class="splash-arrow" d="M90 20v45M90 160v-45M20 90h45M160 90h-45" stroke-width="1.4"/>
+        <path class="splash-arrow" d="M90 20l-7 12h14ZM90 160l-7-12h14ZM20 90l12-7v14ZM160 90l-12-7v14Z" fill="var(--text-1)" stroke="none"/>
+      </svg>
+    </div>
+    <div class="splash-wordmark">
+      <div class="h1">HEX<b>333</b></div>
+    </div>
+    <div class="splash-tagline">TRAIN <span>&middot;</span> BUILD <span>&middot;</span> EVOLVE</div>
+    <div class="splash-loadbar"><div></div></div>
+  </section>
+
+  <!-- ============ ONBOARDING ============ -->
+  <section class="screen no-nav" id="screen-onboard">
+    <div class="ob-head">
+      <div>
+        <div class="ob-title">Welcome to HEX 333</div>
+        <div class="ob-sub">Let's build the best version of you.</div>
+      </div>
+      <button class="btn-sm btn-ghost btn" id="ob-skip-top" style="height:34px;">Skip</button>
+    </div>
+    <div class="ob-steps"><i class="done"></i><i></i><i></i></div>
+    <div class="ob-body">
+      <div class="ob-group">
+        <h4>What's your goal?</h4>
+        <div class="selectgrid c2" id="ob-goal"></div>
+      </div>
+      <div class="ob-group">
+        <h4>Experience level</h4>
+        <div class="selectgrid" id="ob-experience"></div>
+      </div>
+      <div class="ob-group">
+        <h4>Equipment access</h4>
+        <div class="selectgrid c2" id="ob-equipment"></div>
+      </div>
+      <div class="ob-group">
+        <h4>What should we call you?</h4>
+        <input type="hidden" id="ob-name" value="Athlete">
+      </div>
+    </div>
+    <div class="ob-foot">
+      <button class="btn btn-primary btn-block" id="ob-continue">Continue</button>
+      <div class="ob-skip" id="ob-skip-bottom">Skip for now</div>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen" id="screen-home"><div id="home-content"></div></section>
+
+  <!-- ============ WORKOUTS LIBRARY ============ -->
+  <section class="screen" id="screen-workouts"><div id="workouts-content"></div></section>
+
+  <!-- ============ WORKOUT DETAIL ============ -->
+  <section class="screen" id="screen-workout-detail"><div id="workout-detail-content"></div></section>
+
+  <!-- ============ EXERCISES LIBRARY ============ -->
+  <section class="screen" id="screen-exercises"><div id="exercises-content"></div></section>
+
+  <!-- ============ EXERCISE DETAIL ============ -->
+  <section class="screen" id="screen-exercise-detail"><div id="exercise-detail-content"></div></section>
+
+  <!-- ============ WORKOUT PLAYER ============ -->
+  <section class="screen no-nav" id="screen-player"><div id="player-content"></div></section>
+
+  <!-- ============ REST TIMER ============ -->
+  <section class="screen no-nav" id="screen-rest"><div id="rest-content"></div></section>
+
+  <!-- ============ PROGRESS ============ -->
+  <section class="screen" id="screen-progress"><div id="progress-content"></div></section>
+
+  <!-- ============ PROFILE / SETTINGS ============ -->
+  <section class="screen" id="screen-profile"><div id="profile-content"></div></section>
+
+  <!-- ============ GYM ASSIST ============ -->
+  <section class="screen" id="screen-assist"><div id="assist-content"></div></section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="screen" id="screen-history"><div id="history-content"></div></section>
+
+  <!-- ============ ACHIEVEMENTS ============ -->
+  <section class="screen" id="screen-achievements"><div id="achievements-content"></div></section>
+
+  <!-- ============ FAVORITES ============ -->
+  <section class="screen" id="screen-favorites"><div id="favorites-content"></div></section>
+
+  <!-- ============ CUSTOM WORKOUT BUILDER ============ -->
+  <section class="screen no-nav" id="screen-builder"><div id="builder-content"></div></section>
+
+  <!-- ============ FLOATING GYM ASSIST BUTTON ============ -->
+  <button class="fab-assist" id="fab-assist" aria-label="Open Gym Assist">
+    <div class="fab-btn" id="fab-btn-inner"></div>
+  </button>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottomnav" id="bottomnav">
+    <a class="navitem" data-route="/home" href="#/home"></a>
+    <a class="navitem" data-route="/workouts" href="#/workouts"></a>
+    <a class="navitem" data-route="/exercises" href="#/exercises"></a>
+    <a class="navitem" data-route="/progress" href="#/progress"></a>
+    <a class="navitem" data-route="/profile" href="#/profile"></a>
+  </nav>
+
+  <!-- ============ TOAST ROOT ============ -->
+  <div id="toast-root"></div>
+
+  <!-- ============ MODAL ROOT ============ -->
+  <div class="modal-root" id="modal-root">
+    <div class="modal-scrim" id="modal-scrim"></div>
+    <div id="modal-sheet-wrap"></div>
+  </div>
+
+</div>
+
+<script src="js/icons.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/workouts.js"></script>
+<script src="js/programs.js"></script>
+<script src="js/gym-assist.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/router.js"></script>
+<script src="js/workout-player.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
