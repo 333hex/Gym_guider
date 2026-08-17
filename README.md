@@ -67,3 +67,4 @@ Two things worth knowing if you extend it:
 - Added SVG/icon dimension guards to prevent oversized play symbols.
 - Added tactile 3D/glass interaction treatment with mobile-friendly performance constraints.
 - Service-worker cache bumped so deployed GitHub Pages builds pick up the updated assets.
+# Gym_guider
